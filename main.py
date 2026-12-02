@@ -8,7 +8,7 @@ pygame.init()
 LARGEUR_FENETRE = 1100
 HAUTEUR_FENETRE = 720
 fenetre = pygame.display.set_mode((LARGEUR_FENETRE, HAUTEUR_FENETRE))
-pygame.display.set_caption("Clash of NSI - Prototype")
+pygame.display.set_caption("Clash of NSI")
 
 horloge = pygame.time.Clock()
 IMAGES_PAR_SECONDE = 60
@@ -41,11 +41,20 @@ HAUTEUR_TERRAIN = NB_LIGNES * TAILLE_CASE
 # Ressources du joueur
 or_joueur = 500
 elixir_joueur = 500
+# Variable pour savoir si le menu d'achat est ouvert
+menu_build_ouvert = False
 
+# Rectangles des boutons de la boutique (définis globalement pour pouvoir cliquer dessus)
+panneau_boutique = pygame.Rect(300, 150, 500, 400)
+bouton_acheter_mine = pygame.Rect(panneau_boutique.x + 30, panneau_boutique.y + 90, 440, 60)
+bouton_acheter_extracteur = pygame.Rect(panneau_boutique.x + 30, panneau_boutique.y + 170, 440, 60)
 
+#Images
+image_mine = pygame.image.load("assets/mine.png").convert_alpha()
+image_extracteur = pygame.image.load("assets/extracteur.png").convert_alpha()
 class Batiment:
     def __init__(self, nom, case_x, case_y, largeur, hauteur,
-                 couleur, type_ressource, production_seconde, stock_maximum):
+                couleur, type_ressource, production_seconde, stock_maximum):
         self.nom = nom
         self.case_x = case_x
         self.case_y = case_y
@@ -84,18 +93,16 @@ class Batiment:
         return quantite
 
     def dessiner(self, surface, selectionne=False):
-        """Dessine le bâtiment et ses informations visuelles."""
+        """Dessine l'image du bâtiment et ses informations."""
         rectangle = self.obtenir_rectangle()
 
-        pygame.draw.rect(surface, self.couleur, rectangle, border_radius=8)
-        pygame.draw.rect(surface, NOIR, rectangle, width=3, border_radius=8)
+        if self.type_ressource == "or_joueur":
+            img = image_mine  
+        else:
+            img = image_extracteur
+        img_redimensionnee = pygame.transform.scale(img, (rectangle.width, rectangle.height))
 
-        toit = pygame.Rect(rectangle.x + 8, rectangle.y + 8, rectangle.width - 16, 22)
-        pygame.draw.rect(surface, (235, 235, 220), toit, border_radius=5)
-
-        initiales = "M" if self.type_ressource == "or_joueur" else "E"
-        etiquette = grande_police.render(initiales, True, NOIR)
-        surface.blit(etiquette, etiquette.get_rect(center=rectangle.center))
+        surface.blit(img_redimensionnee, rectangle.topleft)
 
         texte_stock = petite_police.render(
             f"{int(self.stock_actuel)}/{self.stock_maximum}", True, BLANC
@@ -103,10 +110,8 @@ class Batiment:
         fond_stock = pygame.Rect(rectangle.x, rectangle.y - 22, rectangle.width, 20)
         pygame.draw.rect(surface, FONCE, fond_stock, border_radius=4)
         surface.blit(texte_stock, texte_stock.get_rect(center=fond_stock.center))
-
         if selectionne:
             pygame.draw.rect(surface, BLEU, rectangle.inflate(8, 8), 3, border_radius=10)
-
 
 # Création des bâtiments initiaux
 mine_or = Batiment(
@@ -129,7 +134,7 @@ extracteur_elixir = Batiment(
     stock_maximum=250
 )
 
-liste_batiments = [mine_or, extracteur_elixir]
+liste_batiments = []
 batiment_selectionne = None
 
 
@@ -164,7 +169,7 @@ def dessiner_barre_ressources():
     fenetre.blit(texte_or, (300, 25))
     fenetre.blit(texte_elixir, (500, 25))
 
-    indication = petite_police.render("Clic : selection | Glisser : deplacer", True, BLANC)
+    indication = petite_police.render("Clic : selection | Glisser : deplacer | B : Ouvrir/Fermer le menu de build | E: Récolter la ressource du bâtiment", True, BLANC)
     fenetre.blit(indication, (760, 30))
 
 
@@ -243,7 +248,32 @@ def deplacer_batiment(batiment, case_x, case_y):
     batiment.case_y = case_y
     return True
 
+def dessiner_menu_build():
+    if not menu_build_ouvert:
+        return
+    
+    pygame.draw.rect(fenetre, COULEUR_PANNEAU, panneau_boutique, border_radius=15)
+    pygame.draw.rect(fenetre, BLANC, panneau_boutique, 3, border_radius=15)
 
+    titre = grande_police.render("Boutique - Acheter un bâtiment", True, BLANC)
+    fenetre.blit(titre, (panneau_boutique.x + 30, panneau_boutique.y + 20))
+
+    pygame.draw.rect(fenetre, (190, 145, 55), bouton_acheter_mine, border_radius=8)
+    pygame.draw.rect(fenetre, (155, 65, 185), bouton_acheter_extracteur, border_radius=8)
+    
+    texte_bouton = police.render("Acheter Mine d'or (Coût: 200 Or)", True, NOIR)
+    fenetre.blit(texte_bouton, (bouton_acheter_mine.x + 20, bouton_acheter_mine.y + 15))
+
+    texte_bouton_extracteur = police.render("Acheter Extracteur (Coût: 300 Elixir)", True, NOIR)
+    fenetre.blit(texte_bouton_extracteur, (bouton_acheter_extracteur.x + 20, bouton_acheter_extracteur.y + 15))
+
+def trouver_emplacement_libre(batiment):
+    """Trouve un emplacement libre pour un nouveau bâtiment."""
+    for y in range(NB_LIGNES):
+        for x in range(NB_COLONNES):
+            if batiment_dans_terrain(batiment, x, y) and not chevauche_autre_batiment(batiment, x, y):
+                return x, y
+    return None
 # Variables de contrôle du déplacement
 deplacer = False
 decalage_x = 0
@@ -273,6 +303,33 @@ while jeu_en_cours:
         if evenement.type == pygame.MOUSEBUTTONDOWN and evenement.button == 1:
             position_souris = pygame.mouse.get_pos()
             batiment_clique = None
+            if menu_build_ouvert:
+                if bouton_acheter_mine.collidepoint(position_souris):
+                    if or_joueur >= 200:
+                        or_joueur -= 200
+                        nouveau_bat = Batiment("Mine d'or", 0, 0, 3, 3, (190, 145, 55), "or_joueur", 2, 250)
+                        emplacement = trouver_emplacement_libre(nouveau_bat)
+                        if emplacement:
+                            x, y = emplacement
+                            nouveau_bat.case_x = x
+                            nouveau_bat.case_y = y
+                        liste_batiments.append(nouveau_bat)
+                        batiment_selectionne = nouveau_bat
+                        deplacer = True
+                        menu_build_ouvert = False  # Ferme le menu après l'achat
+                elif bouton_acheter_extracteur.collidepoint(position_souris):
+                    if elixir_joueur >= 300:
+                        elixir_joueur -= 300
+                        nouveau_bat = Batiment("Extracteur d'elixir", 0, 0, 3, 3, (155, 65, 185), "elixir_joueur", 2, 250)
+                        emplacement = trouver_emplacement_libre(nouveau_bat)
+                        if emplacement:
+                            x, y = emplacement
+                            nouveau_bat.case_x = x
+                            nouveau_bat.case_y = y
+                        liste_batiments.append(nouveau_bat)
+                        batiment_selectionne = nouveau_bat
+                        deplacer = True
+                        menu_build_ouvert = False  # Ferme le menu après l'achat
             
             for batiment in reversed(liste_batiments):
                 if batiment.obtenir_rectangle().collidepoint(position_souris):
@@ -302,6 +359,10 @@ while jeu_en_cours:
                 deplacer_batiment(batiment_selectionne, case_x, case_y)
 
             deplacer = False
+        if evenement.type == pygame.KEYDOWN:
+            # Ouvrir/Fermer le menu de build avec la touche 'b'
+            if evenement.key == pygame.K_b:
+                menu_build_ouvert = not menu_build_ouvert
 
     # Mise à jour des productions
     for batiment in liste_batiments:
@@ -318,7 +379,7 @@ while jeu_en_cours:
         batiment.dessiner(fenetre, selectionne=(batiment is batiment_selectionne))
 
     dessiner_panneau_selection()
-
+    dessiner_menu_build()
     pygame.display.flip()
 
 pygame.quit()
