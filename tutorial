@@ -3,33 +3,27 @@
 TUTORIAL_PAGES = {
 
     0: {
-        "title": "Bienvenue !",
-        "text": "Bienvenue dans votre village. "
-                "Votre objectif est de construire et développer "
-                "votre territoire."
+        "titre": "Bienvenue !",
+        "texte": "Bienvenue dans votre village. Votre objectif est de développer votre village"
     },
 
     1: {
-        "title": "Les ressources",
-        "text": "L'or et l'elixir permettent de construire "
-                "et d'améliorer vos bâtiments."
+        "titre": "Les ressources",
+        "texte": "L'or et l'elixir permettent de développer et améliorer vos bâtiments, et les infrastructures." 
     },
 
     2: {
-        "title": "Les bâtiments",
-        "text": "Les mines et les extracteurs produisent "
-                "automatiquement des ressources."
+        "titre": "Les bâtiments",
+        "texte": "Les mines et les extracteurs produisent automatquement des ressources."
     },
 
     3: {
-        "title": "Les améliorations",
-        "text": "Vous pouvez augmenter le niveau de vos batiments "
-                "pour ameliorer leur production."
+        "titre": "Les améliorations",
+        "texte": "Vous pouvez augmenter le niveau de vos bâtiments pour améliorer leur production"
     },
 
     4: {
-        "title": "Les contrôles",
-        "text": "Utilisez la souris pour selectionner les batiments "
-                "et interagir avec votre village."
+        "titre": "Les contrôles",
+        "texte": "Utiliser la souris pour sélectionner vos bâtiments et intéragir avec votre village."
     }
 }
