@@ -296,7 +296,6 @@ def trouver_emplacement_libre(batiment):
 deplacer = False
 souris_bougee = False
 
-# Boucle principale du jeu
 jeu_en_cours = True
 
 while jeu_en_cours:
