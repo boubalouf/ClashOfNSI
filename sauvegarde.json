@@ -1,0 +1,27 @@
+{
+  "ressources": {
+    "or": 500,
+    "elixir": 500
+  },
+  "batiments": [
+    {
+      "nom": "Hotel de ville",
+      "case_x": 10,
+      "case_y": 6,
+      "largeur": 3,
+      "hauteur": 3,
+      "couleur": [
+        130,
+        140,
+        155
+      ],
+      "type_ressource": "aucun",
+      "production_seconde": 0,
+      "stock_maximum": 0,
+      "stock_actuel": 0.0,
+      "cle_image": "hotel_de_ville",
+      "pv": 1000,
+      "pv_max": 1000
+    }
+  ]
+}
