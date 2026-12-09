@@ -31,6 +31,7 @@ COULEUR_ELIXIR = (210, 70, 220)
 BLEU = (65, 140, 230)
 GRIS = (140, 145, 150)
 
+TAILLE_MIN = 32
 NB_COLONNES = 24
 NB_LIGNES = 16
 ORIGIN_X = LARGEUR_FENETRE // 2 + 100
@@ -148,7 +149,7 @@ class Batiment:
         img = IMAGES_BATIMENTS.get(self.cle_image, image_mine)
         img_redimensionnee = pygame.transform.scale(
             img,
-            (max(taille_min, rectangle.width), max(taille_min, rectangle.height))
+            (max(TAILLE_MIN, rectangle.width), max(TAILLE_MIN, rectangle.height))
         )
         surface.blit(img_redimensionnee, rectangle.topleft)
 
