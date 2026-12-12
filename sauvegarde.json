@@ -1,13 +1,13 @@
 {
   "ressources": {
-    "or": 500,
-    "elixir": 500
+    "or": 1113,
+    "elixir": 1183
   },
   "batiments": [
     {
       "nom": "Hotel de ville",
-      "case_x": 10,
-      "case_y": 6,
+      "case_x": 12,
+      "case_y": 5,
       "largeur": 3,
       "hauteur": 3,
       "couleur": [
@@ -16,12 +16,93 @@
         155
       ],
       "type_ressource": "aucun",
-      "production_seconde": 0,
+      "production_seconde": 0.0,
       "stock_maximum": 0,
       "stock_actuel": 0.0,
       "cle_image": "hotel_de_ville",
-      "pv": 1000,
-      "pv_max": 1000
+      "pv": 1300,
+      "pv_max": 1300,
+      "niveau": 2
+    },
+    {
+      "nom": "Mine d'or",
+      "case_x": 6,
+      "case_y": 4,
+      "largeur": 2,
+      "hauteur": 2,
+      "couleur": [
+        190,
+        145,
+        55
+      ],
+      "type_ressource": "or_joueur",
+      "production_seconde": 4.5,
+      "stock_maximum": 500,
+      "stock_actuel": 500,
+      "cle_image": "mine_or",
+      "pv": 500,
+      "pv_max": 500,
+      "niveau": 3
+    },
+    {
+      "nom": "Extracteur d'elixir",
+      "case_x": 7,
+      "case_y": 9,
+      "largeur": 2,
+      "hauteur": 2,
+      "couleur": [
+        155,
+        65,
+        185
+      ],
+      "type_ressource": "elixir_joueur",
+      "production_seconde": 4.5,
+      "stock_maximum": 500,
+      "stock_actuel": 500,
+      "cle_image": "extracteur_elixir",
+      "pv": 500,
+      "pv_max": 500,
+      "niveau": 3
+    },
+    {
+      "nom": "Canon",
+      "case_x": 16,
+      "case_y": 8,
+      "largeur": 2,
+      "hauteur": 2,
+      "couleur": [
+        110,
+        115,
+        125
+      ],
+      "type_ressource": "aucun",
+      "production_seconde": 0.0,
+      "stock_maximum": 0,
+      "stock_actuel": 0.0,
+      "cle_image": "canon",
+      "pv": 600,
+      "pv_max": 600,
+      "niveau": 2
+    },
+    {
+      "nom": "Canon",
+      "case_x": 10,
+      "case_y": 4,
+      "largeur": 2,
+      "hauteur": 2,
+      "couleur": [
+        110,
+        115,
+        125
+      ],
+      "type_ressource": "aucun",
+      "production_seconde": 0,
+      "stock_maximum": 0,
+      "stock_actuel": 0.0,
+      "cle_image": "canon",
+      "pv": 450,
+      "pv_max": 450,
+      "niveau": 1
     }
   ]
 }
